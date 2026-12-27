@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GPA Venture · Career Explorer</title><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="map.css"><link rel="stylesheet" href="companions.css"><body><aside><div class="brand">GPA<span>Venture</span></div><small>STUDENT WORKSPACE</small><nav id="nav"></nav><div class="identity">Student preview<br><small>Synthetic data · Local only</small></div></aside><main><header>GPA Career Workspace <button id="companion" aria-haspopup="dialog" aria-controls="companion-picker">
+  <img width="46" height="46" alt="">
+  <span></span>
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+</button></header><section id="view"></section></main><button id="pet" aria-label="Chat with your companion"><img alt=""></button>
+<aside id="chat" hidden aria-labelledby="chat-name">
+  <div class="picker-heading"><h2 id="chat-name"></h2><button aria-label="Close chat" id="close-chat">×</button></div>
+  <div class="chat-summary"></div><div id="messages" role="log"></div>
+  <button id="suggest">Try a guided walk · Python → Backtesting</button>
+  <form id="ask"><input aria-label="Ask your companion" required maxlength="400" placeholder="ถามเรื่องทักษะ วิชา หรืออาชีพ…"><button class="primary">Send</button></form>
+  <div class="chat-options"><button id="switch">Change companion</button><button id="memory">Clear history</button></div>
+</aside>
+<dialog id="companion-picker" aria-labelledby="companion-title">
+  <form method="dialog">
+    <div class="picker-heading">
+      <h2 id="companion-title">Choose your companion</h2>
+      <button aria-label="Close" class="picker-close">×</button>
+    </div>
+    <div class="companions"></div>
+    <p class="picker-note">Your choice is saved on this device.</p>
+  </form>
+</dialog>
+<script type="module" src="companions.mjs"></script>
+<script src="catalog.js"></script><script src="vendor/pdf.min.js"></script><script src="portal.js"></script><script type="module" src="workspace.mjs"></script></body></html>
