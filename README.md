@@ -1,5 +1,7 @@
 # GPA Venture · Career Explorer V3
 
+[**Try the live demo**](https://brinsutarom.github.io/gpa-career-explorer/) · [Explore the Knowledge Map](https://brinsutarom.github.io/gpa-career-explorer/dist/#map/Backtesting)
+
 **A career and learning platform for students exploring finance and applied AI.**
 
 A student can start with a course they have taken, see which jobs use that knowledge, and decide what to study next. GPA brings job descriptions, coursework, skill relationships and practice cases into one workspace. Atlas, a conversational companion, helps students move between them.
