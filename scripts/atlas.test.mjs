@@ -19,3 +19,18 @@ test('does not invent connections',()=>{
   assert.deepEqual(findPath('invented skill','Python'),[]);
   assert.deepEqual(findPath('Python','Python'),['Python']);
 });
+
+import {walks} from '../dist/walks.mjs';
+import {children} from '../dist/intelligence.mjs';
+import {readFileSync} from 'node:fs';
+import {importPostings} from '../dist/job-catalog.mjs';
+
+test('each career walk follows visible graph edges and leads to job evidence',()=>{
+  const jobs=importPostings(readFileSync(new URL('../data/raw/synthetic/job-postings.jsonl', import.meta.url),'utf8'));
+  assert.equal(new Set(walks.map(w=>w.role.id)).size,20);
+  for(const {path,role,choices,correct} of walks){
+    for(let i=1;i<path.length;i++)assert.ok(children(path[i-1]).includes(path[i]));
+    assert.ok(choices[correct]);
+    assert.ok(jobs.some(j=>j.career.id===role.id && j.values.skill.includes(path.at(-1))),role.name);
+  }
+});

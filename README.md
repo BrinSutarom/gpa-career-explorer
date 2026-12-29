@@ -1,6 +1,6 @@
 # GPA Venture · Career Explorer V3
 
-[**Try the live demo**](https://brinsutarom.github.io/gpa-career-explorer/) · [Explore the Knowledge Map](https://brinsutarom.github.io/gpa-career-explorer/dist/#map/Backtesting)
+[**Try the live demo**](https://brinsutarom.github.io/gpa-career-explorer/) · [Play 20 Career Walks](https://brinsutarom.github.io/gpa-career-explorer/dist/#walks) · [Explore the Knowledge Map](https://brinsutarom.github.io/gpa-career-explorer/dist/#map/Backtesting)
 
 **A career and learning platform for students exploring finance and applied AI.**
 

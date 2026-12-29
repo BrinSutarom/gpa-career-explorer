@@ -1,3 +1,5 @@
+import {walkLibrary,walks} from './walks.mjs';
+import {startWalk} from './guide.mjs';
 import {mountMap} from './map.mjs';
 import {loadCatalog,showJobPortal} from './job-portal.mjs';
 import {families,vocabulary} from './pathways.mjs';
@@ -30,7 +32,7 @@ const current=()=>new Set([...profile.known,...courseSkills(profile.completed)])
 const options=(items,selected)=>items.map(([value,label])=>`<option value="${escape(value)}" ${value===selected?'selected':''}>${escape(label)}</option>`).join('');
 let market, careerSearch;
 let routeNumber=0;
-const menu={explore:'Career Explorer',jobs:'Job Portal',map:'Knowledge Map',whatif:'What-if',sim:'Career Simulator',plan:'Career Planner',import:'My Profile',practice:'Assessments & coaching'};
+const menu={explore:'Career Explorer',jobs:'Job Portal',map:'Knowledge Map',walks:'Career Walks',whatif:'What-if',sim:'Career Simulator',plan:'Career Planner',import:'My Profile',practice:'Assessments & coaching'};
 const selectRole=(role,page)=>`<label class="target">Target career <select id="target">${options(market.map(r=>[r.id,r.name]),role.id)}</select></label>`;
 function bindTarget(page){
   view.querySelector('#target').onchange=e=>location.hash=page+'/'+e.target.value;
@@ -42,7 +44,7 @@ function courseRows(items) {
 function explore(query) {
   const params=new URLSearchParams(query);
   view.innerHTML=`<h1>Career Explorer</h1><p>Explore ${market.length} careers across five fields using 1,500 synthetic job postings.</p>
-    <div class="tools"><input type="search" aria-label="Search careers" placeholder="Search careers, skills or responsibilities" value="${escape(params.get('q')||'')}">
+    <p class="walk-entry"><a href="#walks">Try 20 guided career walks →</a></p><div class="tools"><input type="search" aria-label="Search careers" placeholder="Search careers, skills or responsibilities" value="${escape(params.get('q')||'')}">
     <select aria-label="Career family">${options([['','All career families'],...families.map(f=>[f,f])],params.get('family'))}</select></div>
     <div id="careers"></div>`;
   const search=view.querySelector('input'), family=view.querySelector('select');
@@ -59,16 +61,19 @@ function explore(query) {
   update();
 }
 function rolePage(role) {
+  const walk=walks.find(w=>w.role.id===role.id);
   const known=current();
   const related=market.filter(r=>r.id!==role.id&&r.skills.some(name=>role.skills.includes(name)));
   view.innerHTML=`${link('explore','All careers')} / ${families[role.family]}<h1>${role.name}</h1>
     <p>${role.task} and ${role.check}.</p>${actions(role)}
+    ${walk?'<button id="role-walk">Guided walk · '+walk.title+' →</button>':''}
     <h2>Skills in job descriptions</h2><p>Share of ${role.jobs.length} synthetic postings mentioning each skill · 24 Dec 2026</p>
     <div class="paper">${role.weights.map(([name,n])=>`<div class="metric">${skillLink(name)}<progress max="${role.jobs.length}" value="${n}"></progress>
     ${jobLink({career:role.name,skill:name},n+' jobs')}<small>${known.has(name)?'Studied':'Explore'}</small></div>`).join('')}</div>
     <h2>Suggested courses</h2>${courseRows(recommend(role,known).slice(0,4).map(item=>item.course))||'Your profile covers the mapped topics.'}
     <h2>Related careers</h2>${list(related.slice(0,6).map(careerLink))}
     <h2>Sample openings</h2>${role.jobs.slice(0,4).map(j=>`<p>${link('opening/'+j.id+'?'+new URLSearchParams({career:role.name}),j.raw.title)} · ${escape(j.raw.employerName)}</p>`).join('')}`;
+  if(walk)view.querySelector('#role-walk').onclick=()=>startWalk(walk);
 }
 let releaseMap;
 function mapPage(name){
@@ -303,7 +308,8 @@ async function route(){
   if(['role','whatif','plan','sim'].includes(page)){
     profile.target=role.id;save();
   }
-  if(page==='role') rolePage(role);
+  if(page==='walks') walkLibrary(view,startWalk);
+  else if(page==='role') rolePage(role);
   else if(page==='whatif') whatIf(role);
   else if(page==='plan') planner(role);
   else if(page==='sim'){

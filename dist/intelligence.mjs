@@ -21,6 +21,18 @@ export const courses = [
 ].map(([id,name,skills])=>({id,name,skills}));
 
 const prior = {
+  'Covenant Analysis':['Financial Accounting','Fixed Income','Credit Analysis'],
+  'Currency Hedging':['Financial Accounting','Fixed Income','FX Forwards'],
+  'Bond Pricing':['Financial Accounting','Fixed Income','Yield Curve Analysis'],
+  'Execution Analysis':['Statistics','Python','Market Microstructure'],
+  'Slippage Analysis':['Statistics','Python','Execution Analysis'],
+  'Tail Risk':['Statistics','Python','Monte Carlo Simulation'],
+  'Time Series Forecasting':['Statistics','Python','Financial Time Series'],
+  'Model Monitoring':['Statistics','Python','Machine Learning'],
+  'Named Entity Recognition':['Statistics','Python','Tokenization'],
+  'Anomaly Detection':['Statistics','Python','Machine Learning'],
+  'Precision and Recall':['Statistics','Python','Anomaly Detection'],
+  'Fairness Testing':['Statistics','Python','Model Evaluation'],
   Backtesting:['Statistics','Python','Financial Time Series'],
   'Survivorship Bias':['Backtesting'], 'Look-ahead Bias':['Backtesting'],
   'Model Evaluation':['Statistics','Backtesting'],

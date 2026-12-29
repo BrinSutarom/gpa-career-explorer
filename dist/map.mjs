@@ -1,4 +1,4 @@
-import {attachGuide,nextStop} from './guide.mjs';
+import {attachGuide,nextStop,startGuide} from './guide.mjs';
 import {courses, parents, children} from './intelligence.mjs';
 import {vocabulary} from './pathways.mjs';
 
@@ -24,7 +24,9 @@ export function mountMap(host,focus,escape){
     <div class="atlas-frame">
       <div class="atlas-tools">
         <div class="atlas-filters">
-          <label><input type="checkbox" checked> Courses</label>
+          <a href="#walks">Career Walks</a>
+          <button id="walk-click" aria-pressed="false">Walk on click</button>
+          <label><input type="checkbox"  checked> Courses</label>
         </div>
         <div class="atlas-controls">${control('minus','Zoom out')}<output>100%</output>${control('plus','Zoom in')}${control('fit','Fit map')}${control('expand','Expand map')}</div>
       </div>
@@ -314,8 +316,20 @@ export function mountMap(host,focus,escape){
     fingers.delete(e.pointerId);
     if(!fingers.size)stage.classList.remove('panning');
   };
+  const walkClick=host.querySelector('#walk-click');
+  walkClick.setAttribute('aria-pressed',Boolean(settings.walk));
+  walkClick.onclick=()=>{
+    settings.walk=!settings.walk;
+    walkClick.setAttribute('aria-pressed',settings.walk);
+  };
   stage.onclick=e=>{
     if(dragged&&e.detail){e.preventDefault();return}
+    const skill=e.target.closest('.map-piece[data-level="1"] a[href^="#map/"]');
+    if(settings.walk && skill && !e.ctrlKey && !e.metaKey && !e.shiftKey){
+      e.preventDefault();
+      startGuide([focus,decodeURIComponent(skill.hash.slice(5))]);
+      return;
+    }
     const button=e.target.closest('[data-next]');
     if(button){
       offsets.set(button.dataset.key,Number(button.dataset.next));

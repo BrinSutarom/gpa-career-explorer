@@ -1,3 +1,4 @@
+import {walks} from './walks.mjs';
 import {courses} from './intelligence.mjs';
 import {vocabulary} from './pathways.mjs';
 
@@ -29,9 +30,14 @@ window.addEventListener('hashchange',()=>{if(!location.hash.startsWith('#map/'))
 export function nextStop(focus){
   if(tour?.path[tour.index]===focus)return tour.path[tour.index+1];
 }
-export function startGuide(path){
+export function startWalk(walk){
+  memory.goal=walk.role.id;
+  saveMemory();
+  startGuide(walk.path,walk);
+}
+export function startGuide(path,walk){
   if(path.length<2)return;
-  tour={path,index:0,paused:false};
+  tour={path,walk,index:0,paused:false};
   const hash='#map/'+encodeURIComponent(path[0]);
   if(location.hash===hash)window.dispatchEvent(new Event('gpa-guide'));
   else location.hash=hash;
@@ -39,7 +45,7 @@ export function startGuide(path){
 
 export function attachGuide(stage,scene,focus,fit){
   if(!tour)return;
-  const {path}=tour;
+  const {path,walk}=tour;
   if(path[tour.index]!==focus){tour=undefined;return}
   const frame=stage.parentElement;
   const bar=document.createElement('div');
@@ -66,6 +72,7 @@ export function attachGuide(stage,scene,focus,fit){
   let animation, delay, disposed=false;
   const update=()=>{
     title.textContent=path.map((name,i)=>i===tour.index?'● '+name:name).join('  →  ');
+    if(walk && tour.index<path.length-1)title.textContent=walk.title+' · '+(tour.index+1)+'/'+path.length+' · '+focus+' → '+path[tour.index+1];
     back.disabled=tour.index===0;
     next.disabled=tour.index===path.length-1;
     pause.disabled=next.disabled;
@@ -134,10 +141,33 @@ export function attachGuide(stage,scene,focus,fit){
     more.href='#jobs?'+new URLSearchParams({skill:focus});
     more.textContent='View related jobs';
     title.append(' · ',more);
+    if(walk){
+      const quiz=document.createElement('div');
+      quiz.className='walk-quiz';
+      quiz.innerHTML=`<strong>${walk.role.name} · ${walk.title}</strong>
+        <p>${walk.question}</p><div class="answers"></div><p aria-live="polite"></p>
+        <div class="walk-links"><a href="#whatif/${walk.role.id}">Compare courses</a>
+        <a href="#sim/${walk.role.id}">Try a simulation</a>
+        <a href="#walks">All walks</a><button>Next walk →</button></div>`;
+      const answers=quiz.querySelector('.answers');
+      walk.choices.forEach((label,i)=>{
+        const choice=document.createElement('button');
+        choice.textContent=label;
+        choice.onclick=()=>{
+          for(const b of answers.children)b.setAttribute('aria-pressed',b===choice);
+          quiz.querySelector('[aria-live]').textContent=(i===walk.correct?'Correct. ':'Try again. ')+walk.reason;
+        };
+        answers.append(choice);
+      });
+      quiz.querySelector('.walk-links button').onclick=()=>startWalk(walks[(walks.indexOf(walk)+1)%walks.length]);
+      bar.append(quiz);
+    }
   }else{
     fit();
     play();
   }
-  frame.scrollIntoView({block:'nearest'});
+  if(!frame.closest('.expanded') && stage.getBoundingClientRect().bottom>innerHeight){
+    bar.scrollIntoView({block:'start'});
+  }
   return ()=>{disposed=true;clearTimeout(delay);animation?.cancel();walker.remove();bar.remove()};
 }

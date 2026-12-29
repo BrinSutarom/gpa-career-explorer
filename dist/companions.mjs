@@ -1,3 +1,5 @@
+import {walks} from './walks.mjs';
+import {startWalk} from './guide.mjs';
 import {findPath,mentionedSkills} from './atlas-routes.mjs';
 import {memory,saveMemory,startGuide} from './guide.mjs';
 const companions = [
@@ -83,7 +85,9 @@ function message(text, links = [], question = false, path = null, remember = tru
     button.textContent='Show my path';
     button.onclick=()=>{
       closeChat();
-      startGuide(path);
+      const walk=walks.find(w=>w.path.join('|')===path.join('|'));
+      if(walk)startWalk(walk);
+      else startGuide(path);
     };
     entry.append(document.createElement('br'),button);
   }
@@ -133,6 +137,18 @@ function advise(question = '') {
   }
   const role = activeRole || target;
   const routeRequest=/เส้นทาง|พาดู|ไปต่อ|ไปที่|ไปดู|take me|navigate|walk me|go to|พาไป|นำทาง|เริ่ม|ไปถึง|path|route|guide|where should|how do i|get to|จาก.*ไป|show me|เดิน/.test(text);
+  const scenario=walks.find(w=>w.role.id===role.id);
+  if(/สุ่ม|surprise|random/.test(text)){
+    const pick=walks[Math.floor(Math.random()*walks.length)];
+    activeRole=pick.role;
+    memory.goal=pick.role.id;
+    activeSkill=memory.skill=pick.path.at(-1);
+    return message(pick.title+' · '+pick.path.join(' → '),[],false,pick.path);
+  }
+  if(scenario && routeRequest && roleNamed && !named){
+    activeSkill=memory.skill=scenario.path.at(-1);
+    return message(scenario.title+' · '+scenario.path.join(' → '),[],false,scenario.path);
+  }
   const lastPath=memory.turns.findLast(turn=>turn.path)?.path;
   if(routeRequest && !named && !quant && !roleNamed && lastPath && lastPath.at(-1)===memory.skill){
     return message('ไปตามเส้นทางนี้กัน'+String.fromCharCode(10)+lastPath.join(' → '),[],false,lastPath);
@@ -263,8 +279,8 @@ form.onsubmit = event => {
   advise(question);
 };
 chat.querySelector('#suggest').onclick=()=>{
-  input.value='จาก Python ไป Backtesting เดินเส้นทางไหน';
-  form.requestSubmit();
+  closeChat();
+  location.hash='walks';
 };
 chat.querySelector('#close-chat').onclick=()=>closeChat();
 chat.querySelector('#switch').onclick=()=>{closeChat();choose()};
