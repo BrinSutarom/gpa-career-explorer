@@ -205,3 +205,31 @@ body #chat {
   .atlas-frame:has(.walker) .tree { height:clamp(340px,68dvh,610px); }
   .walk-quiz .answers { gap:6px; }
 }
+
+.explain-number,#hint { color:#245473; background:transparent; border:0; padding:4px 0; text-decoration:underline dotted; text-underline-offset:4px; }
+.explain-number { font-weight:600; font-variant-numeric:tabular-nums; }
+#hint { text-align:left; font-size:14px; }
+.atlas-proof { background:#f7f5ee; border-left:2px solid #a48246; padding:8px 16px; overflow-wrap:anywhere; }
+.atlas-proof p { margin:10px 0; font-size:14px; }
+.atlas-focus { outline:2px solid #b38a46!important; outline-offset:4px; border-radius:2px; }
+body.explaining #pet { visibility:hidden; }
+.screen-guide,.atlas-note { position:fixed; z-index:42; top:0; left:0; }
+.screen-guide { width:56px; height:56px; pointer-events:none; mix-blend-mode:multiply; }
+.screen-guide img { width:100%; height:100%; object-fit:contain; }
+.screen-guide.left img { scale:-1 1; }
+.atlas-note { width:min(260px,calc(100vw - 16px)); padding:10px 14px; background:#fffdf7; color:#173650; border:1px solid #cab78d; box-shadow:0 6px 20px #16365515; border-radius:7px; font:14px/1.5 system-ui; max-height:48dvh; overflow:auto; }
+.atlas-note.moving { opacity:0; pointer-events:none; }
+.note-head,.note-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.note-head strong { font:19px Georgia; }
+.note-head span { margin-left:auto; color:#775d30; font-size:12px; }
+.atlas-note button { background:transparent; border:0; color:#235474; padding:4px; font-size:13px; }
+.atlas-note button:disabled { opacity:.4; }
+.note-head button { font-size:20px; line-height:1; }
+.note-actions { margin-top:8px; padding-top:5px; border-top:1px solid #e3dac8; }
+.note-actions button:last-child { color:white; background:#173650; padding:5px 12px; }
+.walk-caption { color:#725625; font-size:13px; }
+@media(prefers-reduced-motion:no-preference) {
+  .screen-guide { transition:transform .65s cubic-bezier(.3,.1,.4,1); }
+  .screen-guide.moving img { animation:trot .32s ease-in-out infinite; }
+  .atlas-note:not(.moving) { animation:enter .18s ease-out; }
+}

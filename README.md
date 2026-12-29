@@ -1,4 +1,4 @@
-# GPA Venture · Career Explorer V3
+# GPA Venture · Career Explorer V4
 
 [**Try the live demo**](https://brinsutarom.github.io/gpa-career-explorer/) · [Play 20 Career Walks](https://brinsutarom.github.io/gpa-career-explorer/dist/#walks) · [Explore the Knowledge Map](https://brinsutarom.github.io/gpa-career-explorer/dist/#map/Backtesting)
 
@@ -6,20 +6,16 @@
 
 A student can start with a course they have taken, see which jobs use that knowledge, and decide what to study next. GPA brings job descriptions, coursework, skill relationships and practice cases into one workspace. Atlas, a conversational companion, helps students move between them.
 
-## How it works
+## Try Atlas in one minute
 
-1. **Explore a role.** Search 50 career profiles and filter 1,500 simulated job postings. Open a posting to see the exact passage behind each skill match.
-2. **Connect coursework to skills.** Review transcript matches in My Profile. Follow prerequisites, related courses and jobs on the interactive Knowledge Map.
-3. **Compare choices.** What-if estimates how an elective changes coverage of skills mentioned in the selected role's postings. Save courses to the planner and practise with a career simulation.
-4. **Ask Atlas.** Click the bull in the lower right. Ask “How do I get from Python to Backtesting?” and select **Show my path**. Atlas walks through Financial Time Series and links to relevant jobs. Ask about a single semester to explore a course recommendation.
+1. Open [Career What-if](https://brinsutarom.github.io/gpa-career-explorer/dist/#whatif/12) and select **Testing a Trading Signal**. With an empty profile and only that course selected, coverage reaches **48%**.
+2. Click the percentage or ask Atlas **“เลขนี้มาจากไหน?”** Follow the calculation back to a quoted job requirement.
+3. Open the posting and ask **“Backtesting อยู่ตรงไหน?”** Atlas points to the exact phrase.
+4. Try a [guided career walk](https://brinsutarom.github.io/gpa-career-explorer/dist/#walks) and make a decision at the destination.
 
-## Where specialized AI fits
+The public prototype uses browser-side rules and synthetic data covering **50 careers and 1,500 postings**. Atlas remembers recent visits on this device. Use **Clear history** to reset chat memory.
 
-The product direction is a **domain-specialized career assistant** with a friendly interface and a shared knowledge base. A future LLM would interpret ambiguous course titles and follow-up questions, call the platform's search and planning tools, and explain recommendations with evidence from the underlying records.
-
-V3 is a working local prototype. Atlas uses rules, recent visits and graph traversal. Career search uses TF–IDF, skill extraction uses curated phrases, and elective ranking uses marginal skill coverage. The prototype runs without an API key. Chat history and profile changes stay in browser storage. Use **Clear history** in Atlas to reset its memory.
-
-The included data is synthetic. Coverage estimates describe this sample only. [Data format and provenance](data/README.md)
+[System workflow, AI architecture and performance targets](docs/architecture.md) · [Dataset and provenance](data/README.md)
 
 ## Run locally
 
@@ -37,3 +33,9 @@ Validate the fixtures and run the tests with Node.js 24.
 node scripts/check-raw.mjs
 node --test scripts/*.test.mjs
 ```
+
+## Future plan
+
+The proposed pilot adds an institution-hosted Thai–English language model to interpret unfamiliar course titles and follow-up questions. GPA will continue to compute the numbers and link each explanation to evidence.
+
+[Data collection, model training and token cost plan](docs/architecture.md#4-future-plan)

@@ -105,6 +105,23 @@ export function attachGuide(stage,scene,focus,fit){
     }
     walker.classList.toggle('reverse',line.classList.contains('foundation'));
     line.classList.add('guided');
+    const destination=path[tour.index+1];
+    bar.querySelector('.walk-caption')?.remove();
+    const caption=document.createElement('small');
+    caption.className='walk-caption';
+    const notes={
+      'Financial Time Series':'เรียงข้อมูลตามเวลา ก่อนทดสอบสัญญาณ',
+      Backtesting:'จำลองการซื้อขายด้วยข้อมูลที่รู้ ณ วันนั้น',
+      Regression:'ดูว่าตัวแปรสัมพันธ์กันอย่างไร',
+      'Machine Learning':'ลองทำนายผลกับข้อมูลที่กันไว้',
+      'Portfolio Construction':'เลือกสินทรัพย์และกำหนดน้ำหนัก',
+      'Bond Pricing':'คิดมูลค่าปัจจุบันของกระแสเงินสด',
+      'Model Monitoring':'ติดตามความคลาดเคลื่อนหลังใช้งานจริง',
+      'Fixed Income Risk':'ดูว่าราคาตราสารเปลี่ยนเมื่อดอกเบี้ยขยับเท่าไร'
+    };
+    const course=courses.find(c=>c.skills.includes(destination));
+    caption.textContent=notes[destination] || (course?'เจอหัวข้อนี้ใน '+course.name:'ไปดู '+destination+' กัน');
+    title.after(caption);
     const target=Array.from(scene.querySelectorAll('.map-piece a')).find(a=>a.hash==='#map/'+encodeURIComponent(path[tour.index+1]));
     target?.classList.add('destination');
 

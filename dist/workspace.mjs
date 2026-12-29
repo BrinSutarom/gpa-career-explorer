@@ -1,3 +1,4 @@
+import {bindComparison} from './on-screen.mjs';
 import {walkLibrary,walks} from './walks.mjs';
 import {startWalk} from './guide.mjs';
 import {mountMap} from './map.mjs';
@@ -32,7 +33,7 @@ const current=()=>new Set([...profile.known,...courseSkills(profile.completed)])
 const options=(items,selected)=>items.map(([value,label])=>`<option value="${escape(value)}" ${value===selected?'selected':''}>${escape(label)}</option>`).join('');
 let market, careerSearch;
 let routeNumber=0;
-const menu={explore:'Career Explorer',jobs:'Job Portal',map:'Knowledge Map',walks:'Career Walks',whatif:'What-if',sim:'Career Simulator',plan:'Career Planner',import:'My Profile',practice:'Assessments & coaching'};
+const menu={explore:'Career Explorer',jobs:'Job Portal',map:'Knowledge Map',whatif:'What-if',sim:'Career Simulator',plan:'Career Planner',import:'My Profile',practice:'Assessments & coaching'};
 const selectRole=(role,page)=>`<label class="target">Target career <select id="target">${options(market.map(r=>[r.id,r.name]),role.id)}</select></label>`;
 function bindTarget(page){
   view.querySelector('#target').onchange=e=>location.hash=page+'/'+e.target.value;
@@ -44,7 +45,7 @@ function courseRows(items) {
 function explore(query) {
   const params=new URLSearchParams(query);
   view.innerHTML=`<h1>Career Explorer</h1><p>Explore ${market.length} careers across five fields using 1,500 synthetic job postings.</p>
-    <p class="walk-entry"><a href="#walks">Try 20 guided career walks →</a></p><div class="tools"><input type="search" aria-label="Search careers" placeholder="Search careers, skills or responsibilities" value="${escape(params.get('q')||'')}">
+    <div class="tools"><input type="search" aria-label="Search careers" placeholder="Search careers, skills or responsibilities" value="${escape(params.get('q')||'')}">
     <select aria-label="Career family">${options([['','All career families'],...families.map(f=>[f,f])],params.get('family'))}</select></div>
     <div id="careers"></div>`;
   const search=view.querySelector('input'), family=view.querySelector('select');
@@ -135,17 +136,19 @@ function whatIf(role){
     const missing=role.weights.filter(([s])=>!projected.has(s));
     const others=market.filter(r=>r!==role).sort((a,b)=>change(b)-change(a)||coverage(b,projected)-coverage(a,projected));
     const latest=profile.practice.find(item=>item.role===role.id);
-    view.querySelector('#comparison').innerHTML=`<div class="paper"><h2>Skill coverage</h2>
+    view.querySelector('#comparison').innerHTML=`<div class="paper"><h2>Skill coverage</h2><small>Select a percentage to see the calculation with Atlas.</small>
       <div class="pair"><small>Career</small><small>Current → Projected</small></div>
-      ${[role,...others.slice(0,3)].map(r=>`<div class="compare">${careerLink(r)}<b>${coverage(r,known)}% → ${coverage(r,projected)}%</b>
+      ${[role,...others.slice(0,3)].map(r=>`<div class="compare">${careerLink(r)}<button class="explain-number" title="Explain this number with Atlas">${coverage(r,known)}% → ${coverage(r,projected)}%</button>
       <div class="track"><div style="width:${coverage(r,projected)}%"></div><div style="width:${coverage(r,known)}%"></div></div></div>`).join('')}
       <p class="meta">Share of skill mentions covered by your courses. Each posting counts once per skill. This measures exposure, not proficiency.</p></div>
       ${latest?`<p>Last practice · ${skillLink(latest.skill)} · ${latest.score}/2. ${latest.score<2?'Review the linked topic before your next attempt.':'Try a different case topic next.'}</p>`:''}
       <h2>What changes for ${role.name}?</h2>
       <p>${selected.size} selected · ${list([...selected].map(id=>courseLink(findCourse(id))))}</p>
       ${gains.length?`<p>Adding ${gains.map(([s])=>skillLink(s)).join(', ')} covers ${gains.reduce((sum,[,n])=>sum+n,0)} more of ${role.total} skill mentions.</p>`:'<p>Choose a relevant course to see new coverage.</p>'}
-      ${missing.length?`<p>Largest remaining gap · ${skillLink(missing[0][0])} in ${jobLink({career:role.name,skill:missing[0][0]},missing[0][1]+' postings')}</p>`:'<p>All mapped topics are covered.</p>'}
+      ${missing.length?`<p class="remaining">Largest remaining gap · ${skillLink(missing[0][0])} in ${jobLink({career:role.name,skill:missing[0][0]},missing[0][1]+' postings')}</p>`:'<p class="remaining">All mapped topics are covered.</p>'}
       ${link('sim/'+role.id,'Test your reasoning in a simulation')}`;
+    const compared=[role,...others.slice(0,3)];
+    view.querySelectorAll('.compare').forEach((row,i)=>bindComparison(row,compared[i],known,selected,courses));
   }
   boxes.forEach(box=>box.onchange=()=>{
     if(box.checked) selected.add(box.value);
@@ -292,7 +295,7 @@ async function route(){
   if(page==='topic'||(page==='jobs'&&/^t\d+$/.test(arg))) page='map';
   const active={opening:'jobs',role:'explore',course:'map'}[page]||page;
   document.querySelector('#nav').innerHTML=Object.entries(menu).map(([key,label])=>`<a ${key===active?'class="active" aria-current="page"':''} href="#${key}">${label}</a>`).join('');
-  document.title=(menu[active]||menu.explore)+' · GPA Venture';
+  document.title=(page==='walks'?'Career Walks':menu[active]||menu.explore)+' · GPA Venture';
   const isCurrent=()=>version===routeNumber;
   if(page==='jobs'||page==='opening'){
     await showJobPortal({view,id:page==='opening'?arg:'',query,escape,isCurrent,saved:profile.savedJobs,onSave:save});

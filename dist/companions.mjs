@@ -1,3 +1,4 @@
+import {screenSteps,explain,stopExplanation} from './on-screen.mjs';
 import {walks} from './walks.mjs';
 import {startWalk} from './guide.mjs';
 import {findPath,mentionedSkills} from './atlas-routes.mjs';
@@ -110,6 +111,15 @@ function advise(question = '') {
   const text = question.toLowerCase();
   const mentioned=mentionedSkills(text);
   const named=mentioned.at(-1);
+  if(question && !/เส้นทาง|พาไป|route|path|เดิน|จำ|เคยดู|คลิก|history|random|สุ่ม|เทอม|semester|ฝึกโจทย์/.test(text) && mentioned.length<2){
+    const steps=screenSteps(question,named);
+    if(steps?.length && steps.every(item=>item.target?.isConnected)){
+      message(steps.map(item=>item.text).join('\n'));
+      closeChat();
+      explain(steps);
+      return;
+    }
+  }
   const roleNamed = market.find(role => text.includes(role.name.toLowerCase()));
   if (!question) {
     activeSkill = topic || memory.skill;
@@ -153,7 +163,7 @@ function advise(question = '') {
   if(routeRequest && !named && !quant && !roleNamed && lastPath && lastPath.at(-1)===memory.skill){
     return message('ไปตามเส้นทางนี้กัน'+String.fromCharCode(10)+lastPath.join(' → '),[],false,lastPath);
   }
-  if(quant || routeRequest || mentioned.length>1 && /\bto\b|→|->/.test(text) || /python.*(ไม่คล่อง|ไม่เก่ง|weak)/.test(text)){
+  if(quant || routeRequest || mentioned.length>1 && /ก่อน|ทำไม|why|before|\bto\b|→|->/.test(text) || /python.*(ไม่คล่อง|ไม่เก่ง|weak)/.test(text)){
     const destination=mentioned.length===1 && /ไป(?:ที่|ถึง|ดู)?\s*$|\bto\s*$/i.test(text.slice(0,text.indexOf(named.toLowerCase())));
     const goal=mentioned.length>1||destination?named:quant||role.id===12?'Backtesting':
       role.weights.find(([skill])=>parents(skill).length)?.[0]||role.weights[0][0];
@@ -168,7 +178,9 @@ function advise(question = '') {
     if(path.length===1)return message('อยู่ที่ '+goal+' แล้ว ลองดูวิชาหรืองานที่ใช้ทักษะนี้',[mapLink(goal),[ 'ดูประกาศงาน','jobs?'+new URLSearchParams({skill:goal})]]);
     if(path.length>1){
       const context=recent.length?'คุณเพิ่งดู '+[...new Set(recent.slice(-3))].join(' → ')+'\n':'';
-      const explain=via?'ลองใช้ Python จัดข้อมูลตามเวลา แล้วทดสอบกลยุทธ์ด้วยข้อมูลที่มี ณ วันนั้น':'ลองเดินตามหัวข้อที่เชื่อมกันในแผนที่';
+      const explain=from==='Statistics'&&goal==='Machine Learning'
+        ? 'สถิติช่วยวัดความไม่แน่นอน ส่วน Regression เป็นตัวอย่างการเรียนรู้ความสัมพันธ์ที่ใช้ทำนายผล ลองดูเส้นทางนี้ได้'
+        : via?'ลองใช้ Python จัดข้อมูลตามเวลา แล้วทดสอบกลยุทธ์ด้วยข้อมูลที่มี ณ วันนั้น':'ลองเดินตามหัวข้อที่เชื่อมกันในแผนที่';
       return message(context+explain+'\n'+path.join(' → '),[[role.name,'role/'+role.id]],false,path);
     }
     return message('จาก '+(from||'หัวข้อนี้')+' ยังไม่มีเส้นทางต่อเนื่องถึง '+goal+' ลองดูพื้นฐานของหัวข้อปลายทางก่อน',[mapLink(goal)]);
@@ -238,7 +250,15 @@ function closeChat(){
   chat.hidden=true;
   document.body.classList.remove('chat-open');
 }
+function refreshHint(){
+  const hint=chat.querySelector('#hint');
+  const prompts={jobs:'เลขนี้คิดยังไง',explore:'ค้นหาอาชีพยังไง',course:'วิชานี้ต่อยอดยังไง',plan:'ย้ายวิชายังไง',practice:'ฝึกยังไง',whatif:'เลขนี้มาจากไหน',role:'ตัวเลขนี้คิดยังไง',opening:'ชี้หลักฐานให้หน่อย',sim:'อธิบายโจทย์นี้',import:'ทำไมวิชานี้ไม่ถูกเลือก',map:'สุ่มเส้นทางให้หน่อย'};
+  const page=location.hash.slice(1).split('/')[0].split('?')[0]||'explore';
+  hint.textContent=prompts[page]||'สุ่มเส้นทางให้หน่อย';
+  hint.onclick=()=>{input.value=hint.textContent;form.requestSubmit()};
+}
 function refreshContext(){
+  refreshHint();
   if(!market)return;
   const recent=memory.visits.filter(item=>item.page==='map').slice(-3).map(item=>item.id);
   summary.textContent=recent.length?'ล่าสุด · '+recent.join(' → '):'สำรวจทักษะและอาชีพจากข้อมูล GPA';
@@ -250,9 +270,15 @@ function refreshContext(){
   memory.lastPage=location.hash;
   advise();
 }
+window.addEventListener('atlas-explanation',event=>{
+  message(event.detail.join('\n'));
+  closeChat();
+});
 pet.onclick = async () => {
+  stopExplanation();
   chat.hidden=false;
   document.body.classList.add('chat-open');
+  refreshHint();
   input.focus();
   if(market){log.scrollTop=log.scrollHeight;return;}
   try {
